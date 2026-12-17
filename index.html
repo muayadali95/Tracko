@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tracko</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="claude:search" content="Tracko: سجل لمتابعة الحاويات القادمة ومواعيد وصولها المتوقعة (ETA). يضيف المستخدم الحاويات ويحدّث المواعيد ويرى تنبيه اقتراب وتنبيه وصول ويضيفها للتقويم. Bilingual Arabic and English container ETA tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#14202b;--mut:#5d6b78;--line:#dce2e8;--acc:#0f5e7a;--on:#fff;--soon:#9a5b00;--soonbg:#fff3d6;--due:#b3261e;--duebg:#fde7e5;--ok:#1d6b43}
+@media (prefers-color-scheme:dark){:root{--bg:#0f151b;--card:#18212a;--ink:#e8eef3;--mut:#98a6b3;--line:#2b3742;--acc:#5bbbdc;--on:#08222c;--soon:#ffcc66;--soonbg:#3a2e12;--due:#ff9d95;--duebg:#431d1b;--ok:#7bd3a6}}
+:root[data-theme="light"]{--bg:#f3f5f7;--card:#fff;--ink:#14202b;--mut:#5d6b78;--line:#dce2e8;--acc:#0f5e7a;--on:#fff;--soon:#9a5b00;--soonbg:#fff3d6;--due:#b3261e;--duebg:#fde7e5;--ok:#1d6b43}
+:root[data-theme="dark"]{--bg:#0f151b;--card:#18212a;--ink:#e8eef3;--mut:#98a6b3;--line:#2b3742;--acc:#5bbbdc;--on:#08222c;--soon:#ffcc66;--soonbg:#3a2e12;--due:#ff9d95;--duebg:#431d1b;--ok:#7bd3a6}
+:root{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+:root[data-mode="light"]{color-scheme:light;--bg:#f3f5f7;--card:#fff;--ink:#14202b;--mut:#5d6b78;--line:#dce2e8;--acc:#0f5e7a;--on:#fff;--soon:#9a5b00;--soonbg:#fff3d6;--due:#b3261e;--duebg:#fde7e5;--ok:#1d6b43}
+:root[data-mode="dark"]{color-scheme:dark;--bg:#0f151b;--card:#18212a;--ink:#e8eef3;--mut:#98a6b3;--line:#2b3742;--acc:#5bbbdc;--on:#08222c;--soon:#ffcc66;--soonbg:#3a2e12;--due:#ff9d95;--duebg:#431d1b;--ok:#7bd3a6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 14px 60px}
+h1{font-size:2rem;line-height:1;margin:0;font-weight:800;letter-spacing:-.04em}h1 span{color:#f29a0b}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mut{color:var(--mut);font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:.85rem;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.stats button{background:var(--card);padding:8px 4px;text-align:center}
+.stats b{display:block;font-size:1.4rem}
+.stats button[aria-pressed=true]{border:2px solid var(--acc)}
+.num{font:700 1.15rem ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+.tag{border-radius:99px;padding:1px 10px;font-size:.85rem;font-weight:600;border:1px solid var(--line)}
+.soon{border-color:var(--soon)}.soon .tag,.toast.soon{background:var(--soonbg);color:var(--soon)}
+.due{border:2px solid var(--due)}.due .tag,.toast.due{background:var(--duebg);color:var(--due)}
+.done .tag{color:var(--ok)}
+.warn{color:var(--soon);font-size:.88rem}
+#toasts{position:fixed;inset-inline:12px;bottom:12px;display:grid;gap:8px;max-width:420px;margin:auto;z-index:5}
+.toast{border:2px solid;border-radius:10px;padding:10px 14px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+summary{cursor:pointer;color:var(--acc)}
+.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-inline-end:6px;flex:none}.ic svg{display:block;width:100%;height:100%}
+button .ic:only-child{margin:0}.toast span:not(.ic){flex:1}
+#mode,#lang{width:42px;height:38px;display:grid;place-items:center;padding:0}
+header{border-bottom:2px solid var(--ink);padding-bottom:10px}
+.brand{margin:0}.brand svg{width:40px;height:40px}.brand h1{font-size:1.6rem}
+.card,.toast{border-radius:6px}button,input,select,textarea{border-radius:4px}
+.tag{border-radius:3px;border:0}
+input,select,textarea{background:var(--card)}
+.stats{gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.stats button{border:0;border-radius:0;border-inline-start:1px solid var(--line);border-bottom:3px solid transparent}
+.stats button:first-child{border-inline-start:0}
+.stats button[aria-pressed=true]{border:0;border-bottom:3px solid var(--acc);border-inline-start:1px solid var(--line)}
+.stats button:first-child[aria-pressed=true]{border-inline-start:0}
+footer{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:24px;padding-top:14px;border-top:1px solid var(--line);color:var(--mut)}
+footer b{color:var(--ink)}footer a{color:var(--acc);font-size:1.7rem;line-height:1;min-width:32px;text-align:center}
+#intro{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:flex;padding:20px}
+#intro[hidden]{display:none}
+#intro .in{margin:auto;max-width:420px;width:100%;text-align:center}
+#intro h2{font-size:2.4rem;margin:6px 0 0;letter-spacing:-.04em}#intro h2 span{color:#f29a0b}
+#intro ul{list-style:none;padding:0;text-align:start}
+#intro li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#intro li .ic{color:var(--acc);margin-top:4px}
+#enter{width:100%;padding:12px;margin:6px 0 14px}
+#ilang{display:block;margin-inline-start:auto}
+.safe{text-align:center;margin-top:24px}.safe+footer{margin-top:8px}
+</style>
+</head>
+<body>
+<section id="intro" aria-labelledby="introT"><div class="in">
+<button type="button" id="ilang"></button>
+<div dir="ltr"><svg width="84" height="84" viewBox="0 0 64 64" role="img" aria-label="Tracko"><rect width="64" height="64" rx="10" fill="#0d3b57"/><path d="M10 31 34 39V55L10 47Z" fill="#fff"/><path d="M34 39 52 31V47L34 55Z" fill="#a9dbe4"/><path d="M10 31 28 23 52 31 34 39Z" fill="#dff4f7"/><path d="M15 36V45M20.500 37.800V46.800M26 39.600V48.600" stroke="#13718a" stroke-width="2.400" stroke-linecap="round"/><path d="M46 6c-5.200 0-9 3.900-9 8.900 0 6.300 9 14.100 9 14.100s9-7.800 9-14.100c0-5-3.800-8.900-9-8.900Z" fill="#ffb020"/><circle cx="46" cy="15" r="3.600" fill="#0a2f4f"/></svg><h2 id="introT">Track<span>o</span></h2></div>
+<p data-i="wLead">متابعة حاوياتك من التسجيل حتى الاستلام.</p>
+<ul><li><i data-icon="plus"></i><span data-i="w1">سجّل حاوياتك ومواعيد وصولها المتوقعة، وحدّثها مع الاحتفاظ بسجل المواعيد.</span></li><li><i data-icon="bell"></i><span data-i="w2">تنبيه عند اقتراب الوصول، وتنبيه مختلف عند حلول الموعد.</span></li><li><i data-icon="box"></i><span data-i="w3">احفظ مستندات كل شحنة: الفاتورة وبوليصة الشحن وغيرها.</span></li><li><i data-icon="down"></i><span data-i="w4">نزّل نسخة احتياطية من بياناتك، وأضف المواعيد إلى تقويمك.</span></li></ul>
+<button type="button" class="pri" id="enter" data-i="enter">دخول</button>
+<div class="mut" dir="ltr">by Muayad Ali</div>
+</div></section>
+<main inert>
+<header><div class="row" style="justify-content:space-between"><div class="brand" dir="ltr"><svg width="52" height="52" viewBox="0 0 64 64" role="img" aria-label="Tracko"><rect width="64" height="64" rx="10" fill="#0d3b57"/><path d="M10 31 34 39V55L10 47Z" fill="#fff"/><path d="M34 39 52 31V47L34 55Z" fill="#a9dbe4"/><path d="M10 31 28 23 52 31 34 39Z" fill="#dff4f7"/><path d="M15 36V45M20.500 37.800V46.800M26 39.600V48.600" stroke="#13718a" stroke-width="2.400" stroke-linecap="round"/><path d="M46 6c-5.200 0-9 3.900-9 8.900 0 6.300 9 14.100 9 14.100s9-7.800 9-14.100c0-5-3.800-8.900-9-8.900Z" fill="#ffb020"/><circle cx="46" cy="15" r="3.600" fill="#0a2f4f"/></svg><h1>Track<span>o</span></h1></div><div class="row" style="gap:6px"><button id="mode" type="button"></button><button id="lang" type="button" aria-label="English" title="English"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button></div></div></header>
+<input id="q" type="search" data-ph="search" data-al="searchL" placeholder="ابحث برقم الحاوية أو البوليصة أو المورّد…" aria-label="بحث" style="margin-top:14px">
+<div class="stats" id="stats"></div>
+
+<div class="card row">
+<label style="display:flex;gap:6px;align-items:center"><span data-i="leadL">نبّهني قبل الوصول بـ</span> <select id="lead" style="width:auto"><option value="1" data-d="1">يوم</option><option value="2" data-d="2">يومين</option><option value="3" selected data-d="3">3 أيام</option><option value="5" data-d="5">5 أيام</option><option value="7" data-d="7">7 أيام</option><option value="14" data-d="14">14 يوم</option></select></label>
+<button id="sound"><i data-icon="bell"></i><span data-i="sound">فعّل صوت التنبيه</span></button>
+<div class="mut" data-i="note">تعمل تنبيهات الصفحة أثناء فتحها فقط. للتنبيه وهي مغلقة استخدم زر «أضف إلى التقويم» في كل حاوية.</div>
+</div>
+
+<button type="button" class="pri" id="new" aria-expanded="false" style="width:100%;margin-top:12px;padding:12px"><i data-icon="plus"></i><span data-i="newBtn">تسجيل حاوية جديدة</span></button>
+<div class="mut" id="msg2" role="status"></div>
+<form class="card" id="f" autocomplete="off" hidden>
+<b id="ftitle">حاوية جديدة</b>
+<div class="grid">
+<label><span data-i="f_no">رقم الحاوية *</span><input id="no" required dir="ltr" maxlength="20" placeholder="MSKU1234565"></label>
+<label><span data-i="f_date">تاريخ الوصول المتوقع *</span><input id="date" type="date" required></label>
+<label><span data-i="f_time">الوقت</span><input id="time" type="time"></label>
+<label><span data-i="f_line">الخط الملاحي</span><input id="line" maxlength="60"></label>
+<label><span data-i="f_bl">رقم البوليصة</span><input id="bl" maxlength="40" dir="ltr"></label>
+<label><span data-i="f_port">ميناء الوصول</span><input id="port" maxlength="60"></label>
+<label><span data-i="f_supplier">المورد</span><input id="supplier" maxlength="80"></label>
+<label><span data-i="f_goods">المحتويات</span><input id="goods" maxlength="120"></label>
+</div>
+<div class="warn" id="check"></div>
+<div class="row" style="margin-top:10px"><button class="pri" id="save" disabled>حفظ الحاوية</button><button type="button" id="cancel" data-i="cancel">إلغاء</button><span class="mut" id="msg" role="status">جارٍ التحميل…</span></div>
+</form>
+
+<div id="list"></div>
+<div class="card">
+<div><i data-icon="box"></i><b data-i="bkT">النسخة الاحتياطية</b></div>
+<div class="mut" data-i="bkNote">الرفع يضيف الحاويات الناقصة ويحدّث الأقدم، ولا يحذف شيئاً. النسخة لا تحتوي على ملفات المرفقات نفسها.</div>
+<div class="row" style="margin-top:8px"><button type="button" id="exp" disabled><i data-icon="down"></i><span data-i="exp">تنزيل نسخة احتياطية</span></button><button type="button" id="imp" disabled><i data-icon="up"></i><span data-i="imp">رفع نسخة احتياطية</span></button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<div class="mut" id="bkMsg" role="status"></div>
+</div>
+<div class="mut safe" data-i="safe">بياناتك محفوظة على هذا الجهاز فقط.</div>
+<footer dir="ltr"><span>by <b>Muayad Ali</b></span><a href="https://www.linkedin.com/in/muayad-ali-64a888130" target="_blank" rel="noopener" aria-label="Muayad Ali on LinkedIn" title="LinkedIn"><span style="font-size:1rem">LinkedIn</span></a></footer>
+</main>
+<div id="toasts" aria-live="assertive"></div>
+<script>
+// Local storage adapter: data stays in this browser on this device
+(()=>{const KEY='tracko:db',subs=new Set();const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+const save=o=>{localStorage.setItem(KEY,JSON.stringify(o));subs.forEach(f=>f())};const sub=f=>{subs.add(f);setTimeout(f)};addEventListener('storage',e=>{if(e.key===KEY)subs.forEach(f=>f())});
+const db={doc:p=>({set:async v=>{const o=load();o[p]=v;save(o)},update:async v=>{const o=load();if(!o[p])throw 0;Object.assign(o[p],v);save(o)},delete:async()=>{const o=load();delete o[p];save(o)},onSnapshot:f=>sub(()=>{const d=load()[p];f({exists:!!d,data:()=>d})})}),
+ collection:c=>({onSnapshot:f=>sub(()=>f({docs:Object.entries(load()).filter(([p])=>p.startsWith(c+'/')).map(([p,d])=>({id:p.slice(c.length+1),data:()=>d}))}))})};
+const idb=(mode,fn)=>new Promise((ok,no)=>{const r=indexedDB.open('tracko',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onerror=()=>no(r.error);r.onsuccess=()=>{const x=r.result.transaction('files',mode),q=fn(x.objectStore('files'));x.oncomplete=()=>{r.result.close();ok(q.result)};x.onerror=x.onabort=()=>{r.result.close();no(x.error)}}});
+const assets={upload:async f=>{if(f.size>33554432)throw{code:'too_large'};if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type))throw{code:'unsupported_type'};const id=Date.now().toString(36)+Math.random().toString(36).slice(2,12);await idb('readwrite',t=>t.put(f,id));navigator.storage?.persist?.();return{id,sizeBytes:f.size,contentType:f.type}},delete:async id=>idb('readwrite',t=>t.delete(id))};
+window.blobOf=async id=>{const b=await idb('readonly',t=>t.get(id));if(!b)throw 0;return b};
+const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
+window.claude={use:async n=>({db,assets,downloads})[n]||null}})();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const F=['no','date','time','line','bl','port','supplier','goods'];
+let items=[],db=null,dl=null,edit=null,filter='all',lead=3,audio=null,loaded=false;
+const seen=new Set(),openSet=new Set();
+let store=null,uploading=false;
+const KINDS=['inv','pl','bol','coo','an','cus','saber','do','ins','other'];
+const L={
+ar:{safe:'بياناتك محفوظة على هذا الجهاز فقط.',wLead:'متابعة حاوياتك من التسجيل حتى الاستلام.',enter:'دخول',w1:'سجّل حاوياتك ومواعيد وصولها المتوقعة، وحدّثها مع الاحتفاظ بسجل المواعيد.',w2:'تنبيه عند اقتراب الوصول، وتنبيه مختلف عند حلول الموعد.',w3:'احفظ مستندات كل شحنة: الفاتورة وبوليصة الشحن وغيرها.',w4:'نزّل نسخة احتياطية من بياناتك، وأضف المواعيد إلى تقويمك.',m_auto:'المظهر: تلقائي',m_light:'المظهر: نهاري',m_dark:'المظهر: ليلي',newBtn:'تسجيل حاوية جديدة',files:'المرفقات',get:'تنزيل',addFile:'رفع ملف',kind:'نوع المستند',missing:'لم تُرفع بعد',types:'الصيغ المقبولة: PDF وصور (JPG وPNG وWEBP)، وحتى 32 ميجابايت للملف.',noStore:'رفع الملفات غير متاح في هذا العرض.',delSureF:'اضغط مرة أخرى لحذف الحاوية ومرفقاتها',big:'الملف أكبر من 32 ميجابايت.',badType:'صيغة الملف غير مقبولة.',upFail:'تعذّر رفع الملف. أعد المحاولة.',delFail:'تعذّر حذف الملف.',getFail:'تعذّر تنزيل الملف.',k_inv:'الفاتورة التجارية',k_pl:'قائمة التعبئة',k_bol:'بوليصة الشحن',k_coo:'شهادة المنشأ',k_an:'إشعار الوصول',k_cus:'البيان الجمركي',k_saber:'شهادة سابر',k_do:'إذن التسليم',k_ins:'وثيقة التأمين',k_other:'أخرى',bkT:'النسخة الاحتياطية',bkNote:'الرفع يضيف الحاويات الناقصة ويحدّث الأقدم، ولا يحذف شيئاً. النسخة لا تحتوي على ملفات المرفقات نفسها.',exp:'تنزيل نسخة احتياطية',imp:'رفع نسخة احتياطية',expOk:'تم تنزيل النسخة.',expNo:'تعذّر تنزيل النسخة.',bad:'هذا الملف ليس نسخة احتياطية صالحة من Tracko.',busy:'جارٍ الرفع…',res:(a,u,k)=>`أُضيف: ${a}، حُدّث: ${u}، تُرك كما هو: ${k}`,partial:'توقف الرفع قبل أن يكتمل. ارفع الملف مرة أخرى.',title:'متابعة الحاويات',sub:'سجّل حاوياتك، وحدّث موعد الوصول المتوقع (ETA)، وتابع القريب منها والمستحق أولاً.',search:'ابحث برقم الحاوية أو البوليصة أو المورّد…',searchL:'بحث',leadL:'نبّهني قبل الوصول بـ',sound:'فعّل صوت التنبيه',soundOn:'صوت التنبيه مفعّل',soundNo:'الصوت غير متاح',note:'تعمل تنبيهات الصفحة أثناء فتحها فقط. للتنبيه وهي مغلقة استخدم زر «أضف إلى التقويم» في كل حاوية.',
+f_no:'رقم الحاوية *',f_date:'تاريخ الوصول المتوقع *',f_time:'الوقت',f_line:'الخط الملاحي',f_bl:'رقم البوليصة',f_port:'ميناء الوصول',f_supplier:'المورّد',f_goods:'المحتويات',newC:'حاوية جديدة',editC:'تعديل',save:'حفظ الحاوية',saveE:'حفظ التحديث',cancel:'إلغاء',loading:'جارٍ التحميل…',
+check:'تحقّق من الرقم: لا يطابق خانة التحقق القياسية (يمكنك حفظه إن كنت متأكداً).',all:'القادمة',soon:'اقترب وصولها',due:'حان موعدها',done:'المستلمة',eta:'الوصول المتوقع',line:'الخط',bl:'البوليصة',port:'الميناء',supplier:'المورّد',goods:'المحتويات',
+today:'تصل اليوم',tomorrow:'تصل غداً',dueToday:'حان موعدها اليوم',late:'تأخرت عن موعدها ',left:'متبقٍّ ',received:'مستلمة',was:'الموعد السابق',on:'تغيّر بتاريخ',changes:'تغييرات الموعد',stale:'تغيّر الموعد بعد آخر إضافة إلى التقويم. أضفه مرة أخرى واحذف القديم إن بقي.',
+update:'تحديث الموعد',cal:'أضف إلى التقويم',receive:'تم الاستلام',unreceive:'إعادة إلى القادمة',del:'حذف',delSure:'اضغط مرة أخرى للحذف',noneView:'لا توجد حاويات في هذا العرض.',none:'لم تسجّل أي حاوية بعد. ابدأ بزر «تسجيل حاوية جديدة».',
+tSoon:'اقترب وصول: ',tDue:'حان موعد: ',close:'إغلاق',failSave:'تعذّر الحفظ. تحقّق من الاتصال والصلاحية ثم أعد المحاولة.',needNo:'أدخل رقم الحاوية.',dup:'هذه الحاوية مسجلة مسبقاً.',gone:'لقد حُذفت هذه الحاوية.',saved:'تم الحفظ',calFail:'تعذّر تنزيل ملف التقويم هنا. جرّب من المتصفح.',calSoon:'اقترب وصول الحاوية ',calDue:'موعد وصول الحاوية ',slow:'لم يستجب التخزين. سجّل الدخول ثم أعد فتح الصفحة.',noDb:'التخزين غير متاح هنا. سجّل الدخول.',loadFail:'تعذّر تحميل البيانات.'},
+en:{safe:'Your data is stored on this device only.',wLead:'Follow your containers from booking to receipt.',enter:'Enter',w1:'Log containers and their ETAs, update them, and keep the ETA history.',w2:'One alert when arrival is close, and a different one when it is due.',w3:'Keep each shipment’s documents: invoice, bill of lading and more.',w4:'Download a backup of your data and add dates to your calendar.',m_auto:'Theme: automatic',m_light:'Theme: light',m_dark:'Theme: dark',newBtn:'Register new container',files:'Attachments',get:'Download',addFile:'Upload file',kind:'Document type',missing:'Not uploaded yet',types:'Accepted: PDF and images (JPG, PNG, WEBP), up to 32 MB per file.',noStore:'File uploads are unavailable in this view.',delSureF:'Press again to delete the container and its files',big:'The file is over 32 MB.',badType:'This file type is not accepted.',upFail:'Could not upload the file. Try again.',delFail:'Could not delete the file.',getFail:'Could not download the file.',k_inv:'Commercial invoice',k_pl:'Packing list',k_bol:'Bill of lading',k_coo:'Certificate of origin',k_an:'Arrival notice',k_cus:'Customs declaration',k_saber:'SABER certificate',k_do:'Delivery order',k_ins:'Insurance policy',k_other:'Other',bkT:'Backup',bkNote:'Uploading adds missing containers and updates older ones. It deletes nothing. The backup does not contain the attached files themselves.',exp:'Download backup',imp:'Upload backup',expOk:'Backup downloaded.',expNo:'Could not download the backup.',bad:'This file is not a valid Tracko backup.',busy:'Uploading…',res:(a,u,k)=>`Added: ${a}, updated: ${u}, left as is: ${k}`,partial:'The upload stopped early. Upload the file again.',title:'Container Tracker',sub:'Log your containers, update each ETA, and see what is due or arriving soon first.',search:'Search by container, B/L or supplier…',searchL:'Search',leadL:'Alert me before arrival by',sound:'Enable alert sound',soundOn:'Alert sound on',soundNo:'Sound unavailable',note:'Page alerts work only while the page is open. For alerts when it is closed, use “Add to calendar” on each container.',
+f_no:'Container number *',f_date:'Estimated arrival date *',f_time:'Time',f_line:'Shipping line',f_bl:'B/L number',f_port:'Arrival port',f_supplier:'Supplier',f_goods:'Contents',newC:'New container',editC:'Edit',save:'Save container',saveE:'Save update',cancel:'Cancel',loading:'Loading…',
+check:'Check the number: it fails the standard check digit (you can still save it if you are sure).',all:'Incoming',soon:'Arriving soon',due:'Due',done:'Received',eta:'ETA',line:'Line',bl:'B/L',port:'Port',supplier:'Supplier',goods:'Contents',
+today:'Arrives today',tomorrow:'Arrives tomorrow',dueToday:'Due today',late:'Overdue by ',left:'Due in ',received:'Received',was:'Previous ETA',on:'changed on',changes:'ETA changes',stale:'The ETA changed after you added it to your calendar. Add it again and delete the old entry if it remains.',
+update:'Update ETA',cal:'Add to calendar',receive:'Mark received',unreceive:'Move back to incoming',del:'Delete',delSure:'Press again to delete',noneView:'No containers in this view.',none:'No containers yet. Start with “Register new container”.',
+tSoon:'Arriving soon: ',tDue:'Due now: ',close:'Close',failSave:'Could not save. Check your connection and access, then try again.',needNo:'Enter the container number.',dup:'This container is already logged.',gone:'This container was deleted.',saved:'Saved',calFail:'Could not download the calendar file here. Try from a browser.',calSoon:'Arriving soon: container ',calDue:'Arrival due: container ',slow:'Storage did not respond. Sign in and open the page again.',noDb:'Storage is unavailable here. Please sign in.',loadFail:'Could not load the data.'}};
+let lang='ar';try{if(localStorage.getItem('lang')==='en')lang='en'}catch{}
+const t=k=>L[lang][k];
+const days=n=>lang==='en'?n+(n===1?' day':' days'):n===1?'يوم واحد':n===2?'يومان':n<=10?n+' أيام':n+' يوماً';
+let msgKey='loading',soundKey='sound';
+const say=k=>{msgKey=k;$('msg').textContent=$('msg2').textContent=k?t(k):''};
+const showForm=on=>{$('f').hidden=!on;$('new').hidden=on;$('new').setAttribute('aria-expanded',on)};
+function setTitle(){const c=items.find(x=>x.id===edit);$('ftitle').textContent=edit?t('editC')+' '+(c?c.no:''):t('newC');$('save').textContent=t(edit?'saveE':'save')}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('q').placeholder=t('search');$('q').setAttribute('aria-label',t('searchL'));
+ $('bkMsg').textContent='';document.querySelectorAll('[data-d]').forEach(o=>o.textContent=days(+o.dataset.d));for(const k of['aria-label','title'])$('lang').setAttribute(k,lang==='ar'?'English':'العربية');$('sound').lastElementChild.textContent=t(soundKey);$('ilang').textContent=lang==='ar'?'English':'العربية';applyMode();setTitle();say(msgKey);$('no').dispatchEvent(new Event('input'));$('toasts').replaceChildren();render()}
+const ICONS={bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',up:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',box:'<path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',alert:'<path d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',moon:'<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>',check:'<path d="M5 12l5 5 9-10"/>'};
+// fixed markup from ICONS only, never user data
+const icon=n=>{const i=document.createElement('span');i.className='ic';i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>';return i};
+document.querySelectorAll('[data-icon]').forEach(e=>e.replaceWith(icon(e.dataset.icon)));
+const el=(tag,c,x)=>{const e=document.createElement(tag);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const at=c=>new Date(c.date+'T'+(c.time||'09:00'));
+const fmt=c=>at(c).toLocaleDateString(lang==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'})+(c.time?' · '+c.time:'');
+function state(c){if(c.received)return'done';const d=at(c)-Date.now();return d<=0?'due':d<=lead*864e5?'soon':'way'}
+function left(c){const day=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());const n=Math.round((day(at(c))-day(new Date()))/864e5);
+ if(state(c)==='due')return n===0?t('dueToday'):t('late')+days(-n);return n===0?t('today'):n===1?t('tomorrow'):t('left')+days(n)}
+// ISO 6346 check digit
+function isoOk(s){if(!/^[A-Z]{4}\d{7}$/.test(s))return false;let v=10,m={};for(let i=65;i<=90;i++){if(v%11===0)v++;m[String.fromCharCode(i)]=v++}
+ let t=0;for(let i=0;i<10;i++)t+=(i<4?m[s[i]]:+s[i])*2**i;return t%11%10===+s[10]}
+const clean=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+$('no').oninput=()=>{const s=clean($('no').value);$('check').textContent=s.length>=11&&!isoOk(s)?t('check'):''};
+
+function beep(kind){if(!audio)return;const notes=kind==='due'?[880,660,880,660]:[520,700];notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.22;o.type=kind==='due'?'square':'sine';o.frequency.value=f;g.gain.value=.12;o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.18)})}
+$('sound').onclick=()=>{try{audio=audio||new AudioContext();audio.resume();soundKey='soundOn';$('sound').lastElementChild.textContent=t(soundKey);beep('soon')}catch{soundKey='soundNo';$('sound').lastElementChild.textContent=t(soundKey)}};
+function alerts(){if(!loaded)return;let worst=null;for(const c of items){const s=state(c);if(s!=='soon'&&s!=='due')continue;const k=c.id+s+c.date+c.time;if(seen.has(k))continue;seen.add(k);if(worst!=='due')worst=s;
+ const box=el('div','toast '+s);box.append(icon(s==='due'?'alert':'clock'),el('span',null,t(s==='due'?'tDue':'tSoon')+c.no+' — '+left(c)));const x=el('button');x.append(icon('close'));x.setAttribute('aria-label',t('close'));x.onclick=()=>box.remove();box.append(x);$('toasts').append(box);
+ while($('toasts').children.length>4)$('toasts').firstChild.remove()}if(worst)beep(worst)}
+
+function render(){const n={all:items.filter(c=>!c.received).length,soon:0,due:0,done:0};items.forEach(c=>{const s=state(c);if(s in n)n[s]++});
+ $('stats').replaceChildren(...['all','soon','due','done'].map(k=>{const b=el('button');b.append(el('b',null,n[k]),el('span','mut',t(k)));b.setAttribute('aria-pressed',filter===k);b.onclick=()=>{filter=k;render()};return b}));
+ const q=$('q').value.trim().toLowerCase(),rank={due:0,soon:1,way:2,done:3};
+ 
+ const rows=items.filter(c=>{const s=state(c);return(filter==='all'?s!=='done':s===filter)&&(!q||F.some(k=>String(c[k]||'').toLowerCase().includes(q)))}).sort((a,b)=>rank[state(a)]-rank[state(b)]||at(a)-at(b));
+ $('list').replaceChildren(...rows.map(c=>card(c)));
+ if(!rows.length&&loaded)$('list').append(el('div','card mut',t(items.length?'noneView':'none')))}
+function card(c){const s=state(c),d=el('div','card '+s);const h=el('div','row');h.append(el('span','num',c.no),el('span','tag',c.received?t('received'):left(c)));d.append(h,el('div',null,t('eta')+': '+fmt(c)));
+ const meta=['line','bl','port','supplier','goods'].filter(k=>c[k]).map(k=>t(k)+': '+c[k]).join(' · ');if(meta)d.append(el('div','mut',meta));
+ if(c.history?.length){const det=el('details');keepOpen(det,'hist:'+c.id);det.append(el('summary',null,t('changes')+': '+c.history.length));c.history.forEach(x=>det.append(el('div','mut',t('was')+': '+fmt(x)+' — '+t('on')+' '+new Date(x.on).toLocaleDateString('en-GB'))));d.append(det)}
+ d.append(filesBox(c));
+ if(c.calKey&&c.calKey!==c.date+c.time&&!c.received)d.append(el('div','warn',t('stale')));
+ const r=el('div','row');r.style.marginTop='8px';const b=(label,f,cl)=>{const x=el('button',cl,label);x.onclick=f;r.append(x);return x};
+ if(!c.received){b(t('update'),()=>startEdit(c),'pri');if(dl)b(t('cal'),()=>calendar(c))}
+ b(t(c.received?'unreceive':'receive'),()=>write(()=>db.doc('containers/'+c.id).update({received:!c.received})));
+ const del=b(t('del'),async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent=t(c.files?.length?'delSureF':'delSure');return}
+  if(await write(()=>db.doc('containers/'+c.id).delete())&&store)for(const f of c.files||[])try{await store.delete(f.id)}catch{}});
+ d.append(r);return d}
+
+function keepOpen(det,key){det.open=openSet.has(key);det.ontoggle=()=>{if(det.isConnected)det.open?openSet.add(key):openSet.delete(key)}}
+const fileMsg={};
+function filesBox(c){const files=c.files||[],det=el('details');keepOpen(det,'files:'+c.id);const sum=el('summary'),ico=el('span');ico.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-inline:4px"><path d="M7 9V3h7l3 3v3M14 3v3h3M3 9h6l2 2h10v10H3z"/></svg>';sum.append(ico,t('files')+' ('+files.length+')');det.append(sum);
+ files.forEach(f=>{const row=el('div','row');row.style.marginTop='6px';const name=el('span',null,t('k_'+f.kind)+' — '+f.name);name.style.cssText='flex:1;min-width:150px;overflow-wrap:anywhere';row.append(name);
+  if(dl){const g=el('button',null,t('get'));g.onclick=()=>getFile(c,f);row.append(g)}
+  if(store){const x=el('button',null,t('del'));x.onclick=()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent=t('delSure');return}removeFile(c,f)};row.append(x)}det.append(row)});
+ const missing=['inv','pl','bol','coo','saber','cus','do'].filter(k=>!files.some(f=>f.kind===k));
+ if(missing.length)det.append(el('div','mut',t('missing')+': '+missing.map(k=>t('k_'+k)).join(lang==='ar'?'، ':', ')));
+ if(store){const row=el('div','row');row.style.marginTop='8px';const sel=el('select');sel.style.width='auto';sel.setAttribute('aria-label',t('kind'));KINDS.forEach(k=>{const o=el('option',null,t('k_'+k));o.value=k;sel.append(o)});sel.value=missing[0]||'other';
+  const inp=el('input');inp.type='file';inp.multiple=true;inp.accept='.pdf,.jpg,.jpeg,.png,.webp';inp.hidden=true;
+  const add=el('button','pri',t(uploading?'busy':'addFile'));add.disabled=uploading;add.onclick=()=>inp.click();inp.onchange=()=>upload(c.id,sel.value,[...inp.files]);
+  row.append(sel,add,inp);det.append(row,el('div','mut',t('types')))}
+ else det.append(el('div','mut',t('noStore')));
+ if(fileMsg[c.id])det.append(el('div','warn',t(fileMsg[c.id])));return det}
+const filesOf=id=>items.find(c=>c.id===id)?.files||[];
+async function upload(id,kind,list){if(!list.length||uploading)return;uploading=true;delete fileMsg[id];render();
+ for(const f of list){let a;try{a=await store.upload(f)}catch(e){fileMsg[id]=e.code==='too_large'?'big':e.code==='unsupported_type'?'badType':'upFail';continue}
+  try{const files=[...filesOf(id),{id:a.id,name:f.name.slice(0,120),kind,size:a.sizeBytes,type:a.contentType}];await db.doc('containers/'+id).update({files});const c=items.find(x=>x.id===id);if(c)c.files=files}catch{fileMsg[id]='upFail'}}
+ uploading=false;render()}
+async function removeFile(c,f){try{const files=filesOf(c.id).filter(x=>x.id!==f.id);await db.doc('containers/'+c.id).update({files});await store.delete(f.id)}catch{fileMsg[c.id]='delFail';render()}}
+async function getFile(c,f){try{const blob=await window.blobOf(f.id);const ext={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type]||'pdf';
+  await dl.save({filename:/\.(pdf|jpe?g|png|webp)$/i.test(f.name)?f.name:f.name+'.'+ext,data:blob})}catch(e){if(e?.code!=='declined'){fileMsg[c.id]='getFail';render()}}}
+async function write(fn){try{await fn();say('');return true}catch{say('failSave');return false}}
+function reset(){edit=null;$('f').reset();$('check').textContent='';setTitle();showForm(false)}
+function startEdit(c){edit=c.id;F.forEach(k=>$(k).value=c[k]||'');setTitle();showForm(true);$('f').scrollIntoView({behavior:'smooth'});$('date').focus({preventScroll:true})}
+$('cancel').onclick=()=>{reset();say('')};
+$('new').onclick=()=>{reset();say(loaded?'':msgKey);showForm(true);$('no').focus()};
+$('f').addEventListener('input',()=>showForm(true));
+$('f').onsubmit=async e=>{e.preventDefault();const v={};F.forEach(k=>v[k]=$(k).value.trim());v.no=clean(v.no);if(!v.no){say('needNo');return}
+ if(items.some(c=>c.no===v.no&&c.id!==edit&&!c.received)){say('dup');return}
+ const old=items.find(c=>c.id===edit);if(edit&&!old){say('gone');reset();return}
+ $('save').disabled=true;
+ const history=old?.history?[...old.history]:[];if(old&&(old.date!==v.date||old.time!==v.time))history.unshift({date:old.date,time:old.time,on:Date.now()});
+ const id=edit||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const ok=await write(()=>db.doc('containers/'+id).set({...v,history:history.slice(0,20),received:old?.received||false,calKey:old?.calKey||'',seq:(old?.seq||0)+1,files:items.find(c=>c.id===id)?.files||[]}));
+ $('save').disabled=false;if(ok){if(!old)openSet.add('files:'+id);reset();say('saved');render()}};
+
+async function calendar(c){const p=n=>String(n).padStart(2,'0');const loc=d=>''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+p(d.getHours())+p(d.getMinutes())+'00';
+ const esc=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n');const stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ const ev=(uid,when,title)=>['BEGIN:VEVENT','UID:'+uid+'@containers','DTSTAMP:'+stamp,'SEQUENCE:'+(c.seq||0),'DTSTART:'+loc(when),'DTEND:'+loc(new Date(+when+18e5)),'SUMMARY:'+esc(title),'DESCRIPTION:'+esc([c.line,c.bl,c.port,c.goods].filter(Boolean).join(' - ')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT'];
+ const early=new Date(+at(c)-lead*864e5);
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tracko//EN',...(early>Date.now()?ev(c.id+'-soon',early,t('calSoon')+c.no):[]),...ev(c.id+'-due',at(c),t('calDue')+c.no),'END:VCALENDAR',''].join('\r\n');
+ try{await dl.save({filename:c.no+'.ics',data:ics});await write(()=>db.doc('containers/'+c.id).update({calKey:c.date+c.time}))}catch(e){if(e.code!=='declined')say('calFail')}}
+
+$('q').oninput=render;
+$('lead').onchange=()=>{lead=+$('lead').value;render();alerts();if(db)write(()=>db.doc('settings/main').set({lead}))};
+const bk=m=>$('bkMsg').textContent=m;
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const isDate=v=>/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(new Date(v+'T00:00'));
+const isTime=v=>v===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+// keep only known, well-formed fields from an uploaded file
+function parse(c){if(!c||!/^[A-Za-z0-9_-]{1,60}$/.test(c.id))return null;const v={no:clean(str(c.no,20)),date:str(c.date,10),time:str(c.time,5),line:str(c.line,60),bl:str(c.bl,40),port:str(c.port,60),supplier:str(c.supplier,80),goods:str(c.goods,120),received:c.received===true,calKey:str(c.calKey,20),seq:Number.isInteger(c.seq)&&c.seq>0?c.seq:1,
+ history:(Array.isArray(c.history)?c.history:[]).filter(h=>h&&isDate(h.date)&&isTime(h.time||'')).slice(0,20).map(h=>({date:h.date,time:h.time||'',on:+h.on||0}))};
+ v.files=(Array.isArray(c.files)?c.files:[]).filter(f=>f&&/^[A-Za-z0-9_-]{8,64}$/.test(f.id)&&KINDS.includes(f.kind)).slice(0,50).map(f=>({id:f.id,name:str(f.name,120),kind:f.kind,size:+f.size||0,type:str(f.type,40)}));
+ return v.no&&isDate(v.date)&&isTime(v.time)?{id:c.id,v}:null}
+$('exp').onclick=async()=>{const data=JSON.stringify({app:'Tracko',version:1,lead,containers:items},null,1);const d=new Date(),p=n=>String(n).padStart(2,'0');
+ try{await dl.save({filename:'Tracko-backup-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json',data});bk(t('expOk'))}catch(e){if(e.code!=='declined')bk(t('expNo'))}};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let rows;
+ try{const j=JSON.parse(await f.text());if(j.app!=='Tracko'||!Array.isArray(j.containers))throw 0;rows=j.containers.map(parse);if(rows.includes(null))throw 0}catch{bk(t('bad'));return}
+ bk(t('busy'));$('imp').disabled=true;let a=0,u=0,k=0;const have=new Map(items.map(c=>[c.id,c])),active=new Set(items.filter(c=>!c.received).map(c=>c.no));
+ try{for(const{id,v}of rows){const old=have.get(id);if(old?v.seq<=(old.seq||0):!v.received&&active.has(v.no)){k++;continue}
+  if(old)v.files=old.files||[];await db.doc('containers/'+id).set(v);old?u++:a++;have.set(id,{id,...v});if(!v.received)active.add(v.no)}bk(t('res')(a,u,k))}catch{bk(t('partial'))}
+ $('imp').disabled=false};
+let mode='auto';try{mode=localStorage.getItem('mode')||'auto'}catch{}if(!['auto','light','dark'].includes(mode))mode='auto';
+function applyMode(){const r=document.documentElement;if(mode==='auto')r.removeAttribute('data-mode');else r.dataset.mode=mode;
+ const b=$('mode'),label=t('m_'+mode);b.replaceChildren(icon({auto:'auto',light:'sun',dark:'moon'}[mode]));b.setAttribute('aria-label',label);b.title=label}
+$('mode').onclick=()=>{mode={auto:'light',light:'dark',dark:'auto'}[mode];try{localStorage.setItem('mode',mode)}catch{}applyMode()};
+$('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('lang',lang)}catch{}applyLang();alertsAgain()};
+function alertsAgain(){seen.clear();const a=audio;audio=null;alerts();audio=a}
+$('ilang').onclick=()=>$('lang').onclick();
+$('enter').onclick=()=>{$('intro').hidden=true;document.querySelector('main').inert=false};
+applyLang();
+(async()=>{const slow=setTimeout(()=>say('slow'),10000);
+ db=await window.claude?.use('db');dl=await window.claude?.use('downloads');store=await window.claude?.use('assets');
+ if(!db){clearTimeout(slow);say('noDb');return}
+ const fail=()=>{clearTimeout(slow);say('loadFail')};
+ db.doc('settings/main').onSnapshot(s=>{if(s.exists){lead=s.data().lead||3;$('lead').value=lead;render()}},()=>{});
+ db.collection('containers').onSnapshot(s=>{clearTimeout(slow);items=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;$('save').disabled=false;$('imp').disabled=false;$('exp').disabled=!dl;if(msgKey==='loading'||msgKey==='slow')say('');render();alerts()},fail)})();
+setInterval(()=>{render();alerts()},60000);
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>document.readyState==='complete'?r():addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#f input,#q').forEach(e=>was[e.id]=v(e)));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b){e.value=b;e.dispatchEvent(new Event('input',{bubbles:true}))}})})</script>
+</body>
+</html>
